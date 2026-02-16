@@ -1,3 +1,5 @@
+This project needs gated delta-net implementation in cuda (for parallel, not sequential processing).
+
 # LLM Research Kit
 
 A high-performance codebase for LLM research, pretraining, and optimization.

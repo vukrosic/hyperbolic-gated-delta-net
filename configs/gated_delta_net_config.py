@@ -22,15 +22,16 @@ class GatedDeltaNetConfig:
     expand_v: float = 1.0   # value dimension multiplier
     conv_size: int = 4       # short convolution kernel size
     chunk_size: int = 64     # chunk size for chunkwise attention
+    use_checkpointing: bool = True
 
     # Data params
     max_seq_len: int = 2048
     vocab_size: int = 49152
 
     # Base Training Defaults
-    compile_model: bool = False  # step-by-step recurrence doesn't torch.compile well
-    batch_size: int = 8
-    gradient_accumulation_steps: int = 1
+    compile_model: bool = False  # recurrence is too slow to compile without fused kernels
+    batch_size: int = 4
+    gradient_accumulation_steps: int = 2
     train_tokens: int = 8000000
 
     # Learning Rate

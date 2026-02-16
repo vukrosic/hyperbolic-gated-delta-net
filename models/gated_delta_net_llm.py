@@ -91,8 +91,13 @@ class GatedDeltaNetLLM(nn.Module):
         x = self.position_dropout(x)
 
         # Pass through Gated DeltaNet blocks
+        use_checkpointing = getattr(self.config, 'use_checkpointing', False)
         for block in self.blocks:
-            x = block(x)
+            if use_checkpointing and self.training:
+                from torch.utils.checkpoint import checkpoint
+                x = checkpoint(block, x, use_reentrant=False)
+            else:
+                x = block(x)
 
         # Output projection
         x = self.norm(x)
