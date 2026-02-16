@@ -12,7 +12,11 @@ from torch.amp import autocast
 from tqdm import tqdm
 from typing import List, Optional, Callable, Dict, Any
 from configs.llm_config import LLMConfig
+from configs.gated_delta_net_config import GatedDeltaNetConfig
+from configs.hyperbolic_gated_delta_net_config import HyperbolicGatedDeltaNetConfig
 from models.llm import MinimalLLM
+from models.gated_delta_net_llm import GatedDeltaNetLLM
+from models.hyperbolic_gated_delta_net_llm import HyperbolicGatedDeltaNetLLM
 from optimizers.muon import Muon
 from training.evaluation import evaluate_model
 from utils.helpers import set_seed, format_time
@@ -441,7 +445,15 @@ def train_minimal_llm(
     # 1. Initialize model with fixed seed
     # ============================================
     set_seed(42)
-    model = MinimalLLM(config)
+    if isinstance(config, HyperbolicGatedDeltaNetConfig):
+        print("  🟣 Using Hyperbolic GatedDeltaNet model")
+        model = HyperbolicGatedDeltaNetLLM(config)
+    elif isinstance(config, GatedDeltaNetConfig):
+        print("  🔷 Using GatedDeltaNet model")
+        model = GatedDeltaNetLLM(config)
+    else:
+        print("  🔶 Using standard Transformer model")
+        model = MinimalLLM(config)
     model = model.to(device)
     
     # Load pretrained weights if specified
